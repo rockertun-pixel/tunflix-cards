@@ -1,5 +1,5 @@
 // Media storage (Cloudinary unsigned upload) — cloud name + preset ထည့်လိုက်ရင် အလုပ်လုပ်မယ်
-const CLOUDINARY = { cloud: "", preset: "" };
+const CLOUDINARY = { cloud: "md3jiq0o", preset: "tunflix" };
 
 const TYPES = [
   ["🎂","မွေးနေ့","မင်းလိုပဲ လှပတဲ့နေ့လေး ဖြစ်ပါစေ။"],
