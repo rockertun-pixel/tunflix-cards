@@ -141,7 +141,7 @@ if(data){
 
   let photoFiles=[], audioBlob=null;
   document.getElementById("photos").addEventListener("change",e=>{
-    photoFiles=[...e.target.files].slice(0,8);
+    photoFiles=[...photoFiles,...e.target.files].slice(0,8); e.target.value='';
     drawPolaroids(); preview();
   });
   document.getElementById("audioFile").addEventListener("change",e=>{
