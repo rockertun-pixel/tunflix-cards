@@ -2,13 +2,14 @@
 const CLOUDINARY = { cloud: "md3jiq0o", preset: "tunflix" };
 
 const TYPES = [
-  ["🎂","မွေးနေ့","မင်းလိုပဲ လှပတဲ့နေ့လေး ဖြစ်ပါစေ။"],
-  ["💗","ချစ်ခြင်း","မပြောဖြစ်တဲ့ စကားလေးတွေ ဒီမှာပြောပါ။"],
-  ["🌷","ကျေးဇူးတင်ခြင်း","ကျေးဇူးဆိုတဲ့ စကားလေးကို လှလှပပ ပို့ပါ။"],
-  ["🎉","နှစ်သစ်","နှစ်သစ်မှာ ပျော်ရွှင်ပါစေ။"],
-  ["🌙","ညချမ်းလေး","ကောင်းကောင်းအိပ်ပျော်ပါစေ။"],
-  ["💪","အားပေးခြင်း","မင်း လုပ်နိုင်တယ်၊ ဆက်သွားပါ။"],
+  ["🎂","မွေးနေ့","ပျော်ရွှင်ဖွယ် မွေးနေ့ဖြစ်ပါစေ"],
+  ["💗","အချစ်","ချစ်ခြင်းမေတ္တာဖြင့်"],
+  ["🎉","နှစ်သစ်","နှစ်သစ်မှာ ပျော်ရွှင်ပါစေ"],
+  ["🌷","ကျေးဇူးတင်","ကျေးဇူးအများကြီး တင်ပါတယ်"],
+  ["🏆","ဂုဏ်ပြု","ဂုဏ်ယူဝမ်းမြောက်ပါတယ်"],
+  ["🌙","ညချမ်း","ကောင်းကောင်း အိပ်ပျော်ပါစေ"],
 ];
+const THEMES = ["Aurora silk","Sunset crepe","Ocean glass","Candy macaron","Galaxy velvet"];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pack = a => btoa(unescape(encodeURIComponent(JSON.stringify(a))))
   .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -44,12 +45,16 @@ function bindPhotos(root){
     });
   });
 }
-function cardHTML(t,name,msg,from,photos,audio){
-  return `<div class="card pop"><div class="emoji">${TYPES[t][0]}</div>
-    <h3>${esc(name)} အတွက်</h3>${photosHTML(photos)}
-    <p class="msg">${esc(msg)}</p>
+function cardHTML(t,name,msg,from,photos,audio,theme=0){
+  return `<div class="giftcard pop th${theme}">
+    <div class="kind">${TYPES[t][0]} ${TYPES[t][1]}</div>
+    <h3>${TYPES[t][2]}</h3>
+    <div class="to">သို့ – ${esc(name||"လက်ခံသူအမည်")}</div>
+    ${photosHTML(photos)}
+    <div class="msgbox">${esc(msg||"သင့်ဆန္ဒမွန်စာသား ဤနေရာတွင် ပေါ်လာပါမည်။")}</div>
     ${audio?`<audio controls src="${esc(audio)}"></audio>`:""}
-    ${from?`<div class="from">— ${esc(from)} ထံမှ 💌</div>`:""}</div>`;
+    <div class="from">မှ – ${esc(from||"ပေးပို့သူအမည်")}</div>
+    <div class="seal">${TYPES[t][0]}</div></div>`;
 }
 async function upload(file){
   if(!CLOUDINARY.cloud || !CLOUDINARY.preset) return null;
@@ -82,34 +87,67 @@ if(!data && q.get("name"))
 
 if(data){
   const [t,name,msg,from,theme,photos,audio]=data;
-  document.body.className="t"+(theme||0);
   document.getElementById("app").innerHTML=
-    `<div class="view"><div class="logo">Tun<span>Flix</span> Cards</div>
-     <div style="height:26px"></div>${cardHTML(t||0,name,msg,from,photos||[],audio||"")}
+    `<header><div class="badge-heart">♥</div><div>
+       <div class="logo">TunFlix Cards</div>
+       <div class="subtitle">နွေးထွေးသော ဆန္ဒမွန်ကတ်လေးများ ဖန်တီးပါ</div></div></header>
+     <div class="view">${cardHTML(t||0,name,msg,from,photos||[],audio||"",theme||0)}
      <a class="make-own" href="${location.pathname}">✨ ကိုယ်ပိုင်ကတ် လုပ်ချင်ရင် ဒီကိုနှိပ်ပါ</a></div>`;
   bindPhotos(document); hearts();
 } else {
-  const grid=document.getElementById("types"), sel=document.getElementById("type");
+  let selType=0, selTheme=0;
+  const grid=document.getElementById("types");
   TYPES.forEach((x,i)=>{
-    grid.innerHTML+=`<div class="card" data-i="${i}"><div class="emoji">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p></div>`;
-    sel.innerHTML+=`<option value="${i}">${x[0]} ${x[1]}</option>`;
+    grid.innerHTML+=`<button class="pill${i===0?" sel":""}" data-i="${i}" type="button">${x[0]} ${x[1]}</button>`;
   });
+  const themesEl=document.getElementById("themes");
+  THEMES.forEach((name,i)=>{
+    themesEl.innerHTML+=`<button class="swatch${i===0?" sel":""}" data-i="${i}" type="button">
+      <span class="chip th${i}" style="display:block"><span class="check">✓</span></span><small>${name}</small></button>`;
+  });
+  const polaroids=document.getElementById("polaroids");
+  function drawPolaroids(){
+    const tiles=photoFiles.slice(0,3).map(f=>
+      `<div class="polaroid"><img src="${URL.createObjectURL(f)}"></div>`).join("");
+    polaroids.innerHTML=tiles+Array.from({length:Math.max(0,3-photoFiles.length)},
+      ()=>`<div class="polaroid"><div class="inner">+</div></div>`).join("");
+  }
+  function preview(){
+    const photoUrls=photoFiles.map(f=>URL.createObjectURL(f));
+    document.getElementById("preview").innerHTML=cardHTML(selType,
+      document.getElementById("name").value.trim(),
+      document.getElementById("msg").value.trim(),
+      document.getElementById("from").value.trim(),
+      photoUrls, audioBlob?URL.createObjectURL(audioBlob):"", selTheme);
+    bindPhotos(document.getElementById("preview"));
+  }
   grid.addEventListener("click",e=>{
-    const c=e.target.closest(".card"); if(!c) return;
-    sel.value=c.dataset.i;
-    document.querySelector(".maker").scrollIntoView({behavior:"smooth"});
+    const b=e.target.closest(".pill"); if(!b) return;
+    selType=+b.dataset.i;
+    grid.querySelectorAll(".pill").forEach(x=>x.classList.toggle("sel",x===b));
+    preview();
   });
-  document.getElementById("theme").addEventListener("change",e=>document.body.className="t"+e.target.value);
+  themesEl.addEventListener("click",e=>{
+    const b=e.target.closest(".swatch"); if(!b) return;
+    selTheme=+b.dataset.i;
+    themesEl.querySelectorAll(".swatch").forEach(x=>x.classList.toggle("sel",x===b));
+    preview();
+  });
+  ["name","from","msg"].forEach(id=>
+    document.getElementById(id).addEventListener("input",preview));
+  polaroids.addEventListener("click",()=>document.getElementById("photos").click());
+  document.getElementById("audioBtn").addEventListener("click",()=>
+    document.getElementById("audioFile").click());
 
   let photoFiles=[], audioBlob=null;
   document.getElementById("photos").addEventListener("change",e=>{
     photoFiles=[...e.target.files].slice(0,8);
-    document.getElementById("thumbs").innerHTML=
-      photoFiles.map(f=>`<img src="${URL.createObjectURL(f)}">`).join("");
+    drawPolaroids(); preview();
   });
   document.getElementById("audioFile").addEventListener("change",e=>{
     audioBlob=e.target.files[0]||null;
     document.getElementById("recNote").textContent=audioBlob?"🎵 "+audioBlob.name:"";
+    preview();
   });
   // ကိုယ့်အသံ သွင်းတာ
   let recorder=null,chunks=[];
@@ -123,21 +161,21 @@ if(data){
       recorder.onstop=()=>{
         audioBlob=new File(chunks,"voice.webm",{type:"audio/webm"});
         stream.getTracks().forEach(t=>t.stop());
-        btn.textContent="🎙️ ကိုယ့်အသံ သွင်းမယ်";
-        note.textContent="✅ အသံသွင်းပြီးပြီ";
+        btn.textContent="🎙️ အသံဖမ်းရန်";
+        note.textContent="✅ အသံသွင်းပြီးပြီ"; preview();
       };
       recorder.start(); btn.textContent="⏹️ ရပ်မယ်"; note.textContent="🔴 သွင်းနေတယ်…";
     }catch(e){ note.textContent="microphone ခွင့်မရဘူး"; }
   });
 
   document.getElementById("makeBtn").addEventListener("click",async()=>{
-    const t=+sel.value,name=document.getElementById("name").value.trim(),
+    const t=selType,name=document.getElementById("name").value.trim(),
       from=document.getElementById("from").value.trim(),
       msg=document.getElementById("msg").value.trim(),
-      theme=+document.getElementById("theme").value,
+      theme=selTheme,
       btn=document.getElementById("makeBtn"), result=document.getElementById("result");
     if(!name||!msg){ alert("နာမည်နဲ့ စာသား ထည့်ပေးပါ 💌"); return; }
-    btn.disabled=true; btn.textContent="⏳ လုပ်နေတယ်…";
+    btn.disabled=true; btn.textContent="⏳ ဖန်တီးနေတယ်…";
     try{
       let photoUrls=[], audioUrl="";
       const hasMedia=photoFiles.length||audioBlob;
@@ -153,9 +191,9 @@ if(data){
       const longLink=location.href.split("?")[0]+"?c="+
         pack([t,name,msg,from,theme,shareable?photoUrls:[],shareable?audioUrl:""]);
       const link=await shorten(longLink);
-      result.innerHTML=cardHTML(t,name,msg,from,photoUrls,audioUrl)+
+      result.innerHTML=cardHTML(t,name,msg,from,photoUrls,audioUrl,theme)+
         (shareable
-          ? `<p>ဒီ link တိုလေးကို ပို့လိုက်ပါ 👇</p>
+          ? `<p>ဒီ link တိုလေးကို မျှဝေလိုက်ပါ 👇</p>
              <div class="linkbox"><input id="linkOut" readonly value="${link}">
              <button id="copyBtn">Copy</button></div>`
           : `<p class="note">⚠️ ပုံ/အသံက preview ပဲ ရှိသေးတယ် — link ထဲ ပါသွားဖို့ media storage ချိတ်ရမယ်။</p>
@@ -168,6 +206,7 @@ if(data){
         document.getElementById("copyBtn").textContent="ကူးပြီးပြီ ✅";
       });
     }catch(e){ alert("မရဘူး — "+e.message); }
-    btn.disabled=false; btn.textContent="💌 ကတ်လုပ်မယ်";
+    btn.disabled=false; btn.textContent="🔗 လင့်ခ်ဖန်တီးရန်";
   });
+  drawPolaroids(); preview();
 }

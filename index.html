@@ -3,58 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TunFlix Cards 💌</title>
-<meta name="description" content="ခံစားချက်လေးတွေ လှလှပပ ပို့ပေးပါ">
+<title>TunFlix Cards — ဆန္ဒမွန်ကတ် ဖန်တီးရန်</title>
+<meta name="description" content="နွေးထွေးသော ဆန္ဒမွန်ကတ်လေးများ ဖန်တီးပါ">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="app">
   <header>
-    <div class="logo">Tun<span>Flix</span> Cards</div>
-    <h1>ခံစားချက်လေးတွေ<br>လှလှပပ ပို့ပေးပါ 💌</h1>
-    <p class="sub">ကတ်အမျိုးအစားရွေး၊ နာမည်နဲ့ စာသားထည့်၊ link ထုတ်ပြီး ပို့လိုက်ရုံပဲ</p>
+    <div class="badge-heart">♥</div>
+    <div>
+      <div class="logo">TunFlix Cards</div>
+      <div class="subtitle">နွေးထွေးသော ဆန္ဒမွန်ကတ်လေးများ ဖန်တီးပါ</div>
+    </div>
   </header>
 
-  <section class="grid" id="types"></section>
+  <div class="layout">
+    <div class="editor">
+      <section class="panel" style="--ribbon:#f7a8b8">
+        <div class="panel-head"><span class="num">1</span><h2>ကတ်အမျိုးအစား</h2></div>
+        <div class="pills" id="types"></div>
+      </section>
 
-  <section class="maker glass">
-    <h2>✨ ကတ်လုပ်ကြမယ်</h2>
-    <label>ကတ်အမျိုးအစား
-      <select id="type"></select>
-    </label>
-    <label>သူ့နာမည်
-      <input id="name" placeholder="ဥပမာ — Je D" maxlength="40">
-    </label>
-    <label>မင်းနာမည် (ပို့သူအဖြစ် ပြမယ်)
-      <input id="from" placeholder="ဥပမာ — Ko Tun" maxlength="40">
-    </label>
-    <label>စာသား
-      <textarea id="msg" rows="3" placeholder="ပြောချင်တဲ့ စကားလေး ရေးပါ…" maxlength="300"></textarea>
-    </label>
-    <label>အရောင် theme
-      <select id="theme">
-        <option value="0">🌈 Aurora (အရောင်စုံ)</option>
-        <option value="1">🌅 Sunset (နေဝင်ချိန်)</option>
-        <option value="2">🌊 Ocean (ပင်လယ်)</option>
-        <option value="3">🍬 Candy (ပန်းရောင်)</option>
-        <option value="4">🌌 Galaxy (ကြယ်စင်)</option>
-      </select>
-    </label>
-    <label>📸 ပုံများ (ဖုန်း/ကွန်ပြူတာထဲက ရွေးပါ၊ အများကြီး ရွေးလို့ရတယ်)
-      <input id="photos" type="file" accept="image/*" multiple>
-    </label>
-    <div class="thumbs" id="thumbs"></div>
-    <label>🎵 သီချင်း / အသံဖိုင်
-      <input id="audioFile" type="file" accept="audio/*">
-    </label>
-    <button id="recBtn" class="smallbtn" type="button">🎙️ ကိုယ့်အသံ သွင်းမယ်</button>
-    <span class="note" id="recNote"></span>
-    <p class="note">ပုံ/အသံ တင်ဖို့ media storage ချိတ်ထားမှ link ထဲ ပါသွားမယ်။ မချိတ်ရသေးရင် preview ပဲ မြင်ရမယ်။</p>
-    <button id="makeBtn" class="big">💌 ကတ်လုပ်မယ်</button>
-    <div id="result"></div>
-  </section>
+      <section class="panel" style="--ribbon:#9fe3c0">
+        <div class="panel-head"><span class="num">2</span><h2>အမည်များ</h2></div>
+        <div class="two">
+          <label>လက်ခံသူအမည်<input id="name" placeholder="ဥပမာ - မေမေ" maxlength="40"></label>
+          <label>ပေးပို့သူအမည်<input id="from" placeholder="ဥပမာ - သားသား" maxlength="40"></label>
+        </div>
+      </section>
 
-  <footer>TunFlix-Studio က ချစ်ခြင်းနဲ့ လုပ်ထားသည် 🎬</footer>
+      <section class="panel" style="--ribbon:#c4b5fd">
+        <div class="panel-head"><span class="num">3</span><h2>စာသား</h2></div>
+        <textarea id="msg" rows="4" placeholder="သင့်ဆန္ဒမွန်စာကို ဤနေရာတွင် ရေးပါ..." maxlength="300"></textarea>
+      </section>
+
+      <section class="panel" style="--ribbon:#fdba9b">
+        <div class="panel-head"><span class="num">4</span><h2>အရောင်အပြင်အဆင်</h2></div>
+        <div class="swatches" id="themes"></div>
+      </section>
+
+      <section class="panel" style="--ribbon:#93c5fd">
+        <div class="panel-head"><span class="num">5</span><h2>ဓာတ်ပုံများ</h2></div>
+        <div class="polaroids" id="polaroids"></div>
+        <input id="photos" type="file" accept="image/*" multiple hidden>
+        <p class="note">ပုံထည့်ရန် အကွက်ကို နှိပ်ပါ (၈ ပုံအထိ)။ ကတ်ဖွင့်သူက ပုံကို ထိရင် နောက်ပုံ ပြောင်းသွားမယ်။</p>
+      </section>
+
+      <section class="panel" style="--ribbon:#f7a8b8">
+        <div class="panel-head"><span class="num">6</span><h2>သီချင်းနှင့် အသံ</h2></div>
+        <div class="pills">
+          <button class="pill" id="audioBtn" type="button">🎵 သီချင်းရွေးရန်</button>
+          <button class="pill" id="recBtn" type="button">🎙️ အသံဖမ်းရန်</button>
+        </div>
+        <input id="audioFile" type="file" accept="audio/*" hidden>
+        <p class="note" id="recNote"></p>
+      </section>
+
+      <section class="panel" style="--ribbon:#e7c98a">
+        <div class="panel-head"><span class="num">7</span><h2>မျှဝေရန်လင့်ခ်</h2></div>
+        <button id="makeBtn" class="primary" type="button">🔗 လင့်ခ်ဖန်တီးရန်</button>
+        <div id="result"></div>
+      </section>
+    </div>
+
+    <aside class="preview-wrap">
+      <div class="preview-label">အစမ်းကြည့်ရှုမှု</div>
+      <div id="preview"></div>
+    </aside>
+  </div>
 </main>
 <script src="script.js"></script>
 </body>
