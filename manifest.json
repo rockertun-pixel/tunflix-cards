@@ -1,0 +1,17 @@
+{
+  "name": "TunFlix Cards",
+  "short_name": "TunFlix Cards",
+  "description": "နွေးထွေးသော ဆန္ဒမွန်ကတ်လေးများ ဖန်တီးပါ",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fdf1ec",
+  "theme_color": "#b0304f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
