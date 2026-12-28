@@ -211,19 +211,20 @@ if(data){
       const longLink=location.href.split("?")[0]+"?c="+
         pack([t,name,msg,from,theme,shareable?photoUrls:[],shareable?audioUrl:""]);
       const link=await shorten(longLink);
+      const linkBox=(label,value)=>`<p>${label}</p>
+             <div class="linkbox"><input readonly value="${esc(value)}">
+             <button class="copyBtn" type="button">Copy</button></div>`;
       result.innerHTML=cardHTML(t,name,msg,from,photoUrls,audioUrl,theme)+
-        (shareable
-          ? `<p>ဒီ link တိုလေးကို မျှဝေလိုက်ပါ 👇</p>
-             <div class="linkbox"><input id="linkOut" readonly value="${link}">
-             <button id="copyBtn">Copy</button></div>`
-          : `<p class="note">⚠️ ပုံ/အသံက preview ပဲ ရှိသေးတယ် — link ထဲ ပါသွားဖို့ media storage ချိတ်ရမယ်။</p>
-             <div class="linkbox"><input id="linkOut" readonly value="${link}">
-             <button id="copyBtn">Copy</button></div>`);
+        (shareable ? "" : `<p class="note">⚠️ ပုံ/အသံက preview ပဲ ရှိသေးတယ် — link ထဲ ပါသွားဖို့ media storage ချိတ်ရမယ်။</p>`)+
+        linkBox("တိုက်ရိုက် link — VPN မလိုဘဲ ပွင့်ဖို့ ဒါကို အရင်ပို့ပါ 👇", longLink)+
+        (link!==longLink ? linkBox("link တို — ဒါက မပွင့်ရင် အပေါ်က တိုက်ရိုက် link ကို ပို့ပါ", link) : "");
       bindPhotos(result); hearts(16);
-      document.getElementById("copyBtn").addEventListener("click",async()=>{
-        const inp=document.getElementById("linkOut"); inp.select();
-        try{ await navigator.clipboard.writeText(inp.value); }catch(e){ document.execCommand("copy"); }
-        document.getElementById("copyBtn").textContent="ကူးပြီးပြီ ✅";
+      result.querySelectorAll(".copyBtn").forEach(btnEl=>{
+        btnEl.addEventListener("click",async()=>{
+          const inp=btnEl.parentElement.querySelector("input"); inp.select();
+          try{ await navigator.clipboard.writeText(inp.value); }catch(e){ document.execCommand("copy"); }
+          btnEl.textContent="ကူးပြီးပြီ ✅";
+        });
       });
     }catch(e){ alert("မရဘူး — "+e.message); }
     btn.disabled=false; btn.textContent="🔗 လင့်ခ်ဖန်တီးရန်";
