@@ -56,15 +56,34 @@ function cardHTML(t,name,msg,from,photos,audio,theme=0){
     <div class="from">မှ – ${esc(from||"ပေးပို့သူအမည်")}</div>
     <div class="seal">${TYPES[t][0]}</div></div>`;
 }
+async function shrink(file){
+  if(!file.type || !file.type.startsWith("image/") || file.size<400000) return file;
+  try{
+    const bmp=await createImageBitmap(file);
+    const scale=Math.min(1,1280/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");
+    c.width=Math.round(bmp.width*scale); c.height=Math.round(bmp.height*scale);
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.82));
+    return blob && blob.size<file.size ? blob : file;
+  }catch(e){ return file; }
+}
 async function upload(file){
   if(!CLOUDINARY.cloud || !CLOUDINARY.preset) return null;
-  const fd=new FormData();
-  fd.append("file",file); fd.append("upload_preset",CLOUDINARY.preset);
-  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloud}/auto/upload`,
-    {method:"POST",body:fd});
-  const j=await r.json();
-  if(!j.secure_url) throw new Error(j.error?.message||"upload failed");
-  return j.secure_url;
+  file=await shrink(file);
+  let lastErr;
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const fd=new FormData();
+      fd.append("file",file); fd.append("upload_preset",CLOUDINARY.preset);
+      const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloud}/auto/upload`,
+        {method:"POST",body:fd});
+      const j=await r.json();
+      if(!j.secure_url) throw new Error(j.error?.message||"upload failed");
+      return j.secure_url;
+    }catch(e){ lastErr=e; await new Promise(r=>setTimeout(r,1500*(attempt+1))); }
+  }
+  throw lastErr;
 }
 function shorten(longUrl){
   return new Promise(resolve=>{
@@ -180,7 +199,7 @@ if(data){
       let photoUrls=[], audioUrl="";
       const hasMedia=photoFiles.length||audioBlob;
       if(hasMedia && CLOUDINARY.cloud){
-        for(const f of photoFiles) photoUrls.push(await upload(f));
+        for(let i=0;i<photoFiles.length;i++){ btn.textContent=`⏳ ပုံ ${i+1}/${photoFiles.length} တင်နေတယ်…`; photoUrls.push(await upload(photoFiles[i])); }
         if(audioBlob) audioUrl=await upload(audioBlob);
       } else if(hasMedia){
         // storage မချိတ်ရသေးရင် preview အတွက်ပဲ ပြမယ်
