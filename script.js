@@ -161,7 +161,8 @@ if(data){
   let photoFiles=[], audioBlob=null;
   document.getElementById("photos").addEventListener("change",e=>{
     photoFiles=[...photoFiles,...e.target.files].slice(0,8); e.target.value='';
-    drawPolaroids(); preview();
+    document.getElementById("homeBtn").addEventListener("click",()=>{ location.href=location.pathname; });
+  drawPolaroids(); preview();
   });
   document.getElementById("audioFile").addEventListener("change",e=>{
     audioBlob=e.target.files[0]||null;
@@ -227,5 +228,6 @@ if(data){
     }catch(e){ alert("မရဘူး — "+e.message); }
     btn.disabled=false; btn.textContent="🔗 လင့်ခ်ဖန်တီးရန်";
   });
+  document.getElementById("homeBtn").addEventListener("click",()=>{ location.href=location.pathname; });
   drawPolaroids(); preview();
 }

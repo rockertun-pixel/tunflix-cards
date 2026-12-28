@@ -129,3 +129,5 @@ audio{width:100%;margin:6px 0 14px;position:relative;z-index:1}
 @keyframes rise{to{transform:translateY(-110vh) rotate(40deg);opacity:0}}
 .view{max-width:520px;margin:6vh auto 0}
 .make-own{display:inline-block;margin-top:26px;color:var(--rose);font-weight:800}
+
+.home-btn{display:block;width:100%;margin-top:10px;padding:12px;border-radius:999px;border:2px dashed #d98aa5;background:transparent;color:#b0304f;font-size:16px;cursor:pointer}
