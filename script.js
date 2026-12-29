@@ -9,7 +9,8 @@ const TYPES = [
   ["🏆","ဂုဏ်ပြု","ဂုဏ်ယူဝမ်းမြောက်ပါတယ်"],
   ["🌙","ညချမ်း","ကောင်းကောင်း အိပ်ပျော်ပါစေ"],
 ];
-const THEMES = ["Aurora silk","Sunset crepe","Ocean glass","Candy macaron","Galaxy velvet"];
+// Theme order matters: the index is stored in shared card links, so new themes are appended.
+const THEMES = ["Blush Silk","Sunset Silk","Ocean Silk","Rose Quartz","Dusk Velvet","Midnight Gold","Ivory Letterpress","Emerald Lacquer"];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pack = a => btoa(unescape(encodeURIComponent(JSON.stringify(a))))
   .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
