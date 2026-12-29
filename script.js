@@ -209,7 +209,12 @@ if(data){
         audioUrl=audioBlob?URL.createObjectURL(audioBlob):"";
       }
       const shareable = !hasMedia || !!CLOUDINARY.cloud;
-      const longLink=location.href.split("?")[0]+"?c="+
+      // Inside the Android app the page runs on localhost, so share links
+      // must point at the public website for recipients to open them.
+      const base=(location.protocol.startsWith("http") && location.hostname!=="localhost")
+        ? location.href.split("?")[0]
+        : "https://rockertun-pixel.github.io/tunflix-cards/";
+      const longLink=base+"?c="+
         pack([t,name,msg,from,theme,shareable?photoUrls:[],shareable?audioUrl:""]);
       const link=await shorten(longLink);
       const linkBox=(label,value)=>`<p>${label}</p>
